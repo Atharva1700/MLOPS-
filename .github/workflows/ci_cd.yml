@@ -1,0 +1,45 @@
+name: MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run pytest quality gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate test artifacts
+        run: python src/data/data_pipeline.py
+
+      - name: Run all tests
+        run: pytest tests/ -v --tb=short
+
+  build:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    needs: [test]
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t uber-churn-mlops:${{ github.sha }} .
+
+      - name: Confirm image built
+        run: docker images | grep uber-churn-mlops

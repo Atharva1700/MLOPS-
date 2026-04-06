@@ -1,0 +1,13 @@
+venv/
+.env
+__pycache__/
+*.pyc
+mlruns/
+data/
+tests/
+.github/
+.git/
+*.md
+README*
+.dockerignore
+.gitignore
